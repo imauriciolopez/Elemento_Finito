@@ -96,7 +96,7 @@ template <typename T> vector<vector<T> > transpuesta(const vector<vector<T>> A){
 template <typename T> vector<vector<T> > transpuesta(const vector<T> A){
     int n=A.size();
 
-    vector<T> C(1, vector<T>(n));
+    vector<vector<T> > C(1, vector<T>(n));
 
     for(int i=0;i<n;i++){
         C[0][i]=A[i];
@@ -186,6 +186,8 @@ public:
     vector<vector<double> > matriz_rigidez_elemental() const;
     vector<double> vector_fuerza_elemental() const;
     vector<vector<double> > flujo_elemental(vector<double> T) const;
+    vector<vector<double> > matriz_masa_elemental() const;
+    vector<double> vector_flujo_elemental(vector<double> T) const;
 
     virtual ~elemento() {}
 

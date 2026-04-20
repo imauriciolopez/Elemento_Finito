@@ -17,12 +17,12 @@
 #include <omp.h>
 #include <fstream>
 
-tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_file, bool verbose){
+tuple<vector<struct nodo*>, vector<elemento*>, int> lector_dat(const string& dat_file, bool verbose){
     ifstream archivo(dat_file.c_str());
 
     if(!archivo){
         cout<<"NO SE ENCONTRÓ EL ARCHIVO"<<endl;
-        return make_tuple(vector<struct nodo*>{}, vector<elemento*>{});
+        return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0);
     }
 
     int dimensiones, n_nodos_p_elemento, n_elems, n_mats, n_nodos, n_conds_dirichlet, n_conds_neuman_lin, n_conds_neuman_plan, n_conds_neuman_vol, buff_i;
@@ -55,7 +55,7 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
     l>>dimensiones;
     if(dimensiones<1||dimensiones>3){
         cout<<"LA GEOMETRÍA NO ES COMPATIBLE CON EL PROBLEMA "<<dimensiones<<endl;
-        return make_tuple(vector<struct nodo*>{}, vector<elemento*>{});
+        return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0);
     }
     getline(archivo, line);                //# Nodos por elemento
     getline(archivo, line);                //(n nodos por elemento)
@@ -243,43 +243,47 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
             cout<<a<<", ";
         }
         cout<<"\nTemps nodos:"<<endl;
-        for(int i=0;i<conds_dirichlet.size();i++){
+        for(int i=0;i<n_conds_dirichlet;i++){
             cout<<get<0>(conds_dirichlet[i])<<", "<<get<1>(conds_dirichlet[i])<<endl;
         }
         cout<<"Calor lin:"<<endl;
-        for(int i=0;i<conds_neuman_lin.size();i++){
+        for(int i=0;i<n_conds_neuman_lin;i++){
             cout<<get<0>(conds_neuman_lin[i])<<", "<<get<1>(conds_neuman_lin[i])<<endl;
         }
         cout<<"Calor planar:"<<endl;
-        for(int i=0;i<conds_neuman_plan.size();i++){
+        for(int i=0;i<n_conds_neuman_plan;i++){
             cout<<get<0>(conds_neuman_plan[i])<<", "<<get<1>(conds_neuman_plan[i])<<endl;
         }
         cout<<"Calor Vol:"<<endl;
-        for(int i=0;i<conds_neuman_vol.size();i++){
+        for(int i=0;i<n_conds_neuman_vol;i++){
             cout<<get<0>(conds_neuman_vol[i])<<", "<<get<1>(conds_neuman_vol[i])<<endl;
         }
     }
     
-    
+    if(verbose) cout<<"Creando nodos"<<endl;
     //Creando los nodos (sin corrección para 1D -> sin proyección en barra)
     vector<nodo*> nodos(n_nodos, nullptr);
     for(int i=0;i<n_nodos;i++){
         nodos[i]=new struct nodo(i, posiciones_nodos[i]);
     }
+    if(verbose) cout<<"Aplicando condiciones de dirichlet"<<endl;
+
     //aplicación de condiciones de dirichlet a nodos
     for(int i=0;i<n_conds_dirichlet;i++){
         get<0>(nodos[get<0>(conds_dirichlet[i])-1]->cond_dirichlet)=true;
         get<1>(nodos[get<0>(conds_dirichlet[i])-1]->cond_dirichlet)=get<1>(conds_dirichlet[i]);
     }
-
+    
+    if(verbose) cout<<"Creando elementos"<<endl;
     //Creando los elementos (cualquier geometría)
     vector<elemento*> elementos(n_elems, nullptr);
     for(int i=0;i<n_elems;i++){
+        if(verbose) cout<<"ELEM: "<<i<<endl;
         //caso elemento lineal
         if(nodos_de_elementos[i][nodos_de_elementos[i].size()-1]==0){
             if(nodos_de_elementos[i].size()<3){
                 cout<<"NO SE CAPTURARON LOS NODOS CORRECTAMENTE"<<endl;
-                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
             }
 
             //elementos 2 nodos
@@ -318,14 +322,14 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
 
             else{
                 cout<<"NO SE CAPTURARON LOS NODOS CORRECTAMENTE"<<endl;
-                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
             }
         }
         //caso elemento triangular
         else if(nodos_de_elementos[i][nodos_de_elementos[i].size()-1]==1){
             if(nodos_de_elementos[i].size()<4){
                 cout<<"NO SE CAPTURARON LOS NODOS CORRECTAMENTE"<<endl;
-                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
             }
             //elementos 6 nodos
             else if(nodos_de_elementos[i].size()==7){
@@ -354,14 +358,14 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
             }
             else{
                 cout<<"NO SE CAPTURARON LOS NODOS CORRECTAMENTE"<<endl;
-                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
             }
         }
         //caso elemento cuadrático
         else if(nodos_de_elementos[i][nodos_de_elementos[i].size()-1]==2){
             if(nodos_de_elementos[i].size()<5){
                 cout<<"NO SE CAPTURARON LOS NODOS CORRECTAMENTE"<<endl;
-                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
             }
             //elementos 4 nodos
             else if(nodos_de_elementos[i].size()==5){
@@ -393,19 +397,19 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
             }
             else{
                 cout<<"NO SE CAPTURARON LOS NODOS CORRECTAMENTE"<<endl;
-                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
             }
         }
         //caso elemento circular
         else if(nodos_de_elementos[i][nodos_de_elementos[i].size()-1]==3){
             cout<<"NO HAY IMPLEMENTACIÓN DE ELEMENTOS CIRCULARES"<<endl;
-            return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+            return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
         }
         //caso elemento Tetrahedra
         else if(nodos_de_elementos[i][nodos_de_elementos[i].size()-1]==4){
             if(nodos_de_elementos[i].size()<5){
                 cout<<"NO SE CAPTURARON LOS NODOS CORRECTAMENTE"<<endl;
-                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
             }
             //elementos 3 nodos
             else if(nodos_de_elementos[i].size()==5){
@@ -438,40 +442,38 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
             }
             else{
                 cout<<"NO SE CAPTURARON LOS NODOS CORRECTAMENTE"<<endl;
-                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
             }
         }
         //caso elemento Hexahedra
         else if(nodos_de_elementos[i][nodos_de_elementos[i].size()-1]==2){
             cout<<"NO HAY IMPLEMENTACIÓN DE ELEMENTOS HEXAHÉDRICOS"<<endl;
-            return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+            return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
         }
         //caso elemento Prism
         else if(nodos_de_elementos[i][nodos_de_elementos[i].size()-1]==2){
             cout<<"NO HAY IMPLEMENTACIÓN DE ELEMENTOS PRISMÁTICOS"<<endl;
-            return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+            return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
         }
         //caso elemento Sphere
         else if(nodos_de_elementos[i][nodos_de_elementos[i].size()-1]==2){
             cout<<"NO HAY IMPLEMENTACIÓN DE ELEMENTOS ESFÉRICOS"<<endl;
-            return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+            return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
         }
         //caso elemento Points
         else if(nodos_de_elementos[i][nodos_de_elementos[i].size()-1]==2){
             cout<<"NO HAY IMPLEMENTACIÓN DE ELEMENTOS POINTS"<<endl;
-            return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+            return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
         }
         //caso elemento no definido
         else{
             cout<<"NO SE CAPTURÓ CORRECTAMENTE LA GEOMETRÍA DEL ELEMENTO "<<i<<endl;
-            return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+            return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
         }
     }
     
-    return make_tuple(nodos, elementos);
-    
-    return make_tuple(vector<struct nodo*>{}, vector<elemento*>{});
-    
+    return make_tuple(nodos, elementos, dimensiones);
+    //return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}, 0); 
 }
 
 void escribir_respuesta_estatica(vector<double> phi, string nombre){

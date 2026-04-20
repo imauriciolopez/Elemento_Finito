@@ -14,7 +14,7 @@
 
 using namespace std;
 
-tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_file, bool verbose=false);
+tuple<vector<struct nodo*>, vector<elemento*>, int> lector_dat(const string& dat_file, bool verbose=false);
 
 void escribir_respuesta_estatica(vector<double> phi, string nombre);
 
@@ -122,8 +122,9 @@ template <typename T> void escribir_respuesta(vector<vector<T> > phi, string nom
     for(int i=0;i<phi.size();i++){
         file_2<<"      "<<i+1<<"     ";
         for(int j=0;j<phi[i].size();j++){
-            file_2<<scientific<<phi[i][j]<<"     "<<endl;
+            file_2<<scientific<<phi[i][j]<<"     ";
         }
+        file_2<<endl;
     }
 
     file_2<<"End Values"<<endl;

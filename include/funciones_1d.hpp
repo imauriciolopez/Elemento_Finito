@@ -22,16 +22,12 @@ public:
     //                                                                                                                         |  |  |  ┌1 pto de integracion de derivadas de funciones de forma
     elem_1d_2n(vector<int> indices, vector<struct nodo*> nodos_, vector<vector<double> > D, double cond_neumann_=0.0):elemento(1, 2, 2, 1, "lineal", "lagrangiana"){
         nodos=nodos_;
-        nodos_posiciones=vector<vector<double> >(2, vector<double>(1, 0.0));
+        nodos_posiciones=vector<vector<double> >(n_nodos, vector<double>(n_dims, 0.0));
         for(int i=0;i<n_nodos;i++){
             nodos_posiciones[i]=nodos[i]->posicion;
         }
         material.D=D;
         material.cond_neuman=cond_neumann_;
-
-        nodos_posiciones_naturales=vector<vector<double> >(2, vector<double>(1, 0.0));
-        nodos_posiciones_naturales[0][0]=-1;
-        nodos_posiciones_naturales[0][1]=1;
 
         nodos_posiciones_naturales=vector<vector<double> >{{-1, 1}};
     }

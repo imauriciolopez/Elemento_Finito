@@ -703,6 +703,7 @@ vector<double> elemento::vector_fuerza_elemental() const{
    for(int punto_gauss=0;punto_gauss<n_ptos_gauss_fuerza;punto_gauss++){
         
         vector<double> N=Ns(get<0>(g_q)[punto_gauss]);
+
         tuple<double, vector<vector<double> >, vector<vector<double> > > inf_J=crear_J(get<0>(g_q)[punto_gauss]);
 
         vector<double> N_T_Q=multiplicar<double>(N, material.cond_neuman*fabs(get<0>(inf_J))*get<1>(g_q)[punto_gauss]);
@@ -761,7 +762,7 @@ vector<vector<double> > elemento::flujo_elemental(vector<double> T) const{
 
     bool promedios=(n_ptos_gauss_rigidez!=n_nodos)?(true):(false);
     vector<vector<double> > flujo_asociado_al_nodo(n_nodos, vector<double>(n_dims, 0.0));
-
+    
     if(!promedios){
         for(int i=0;i<n_ptos_gauss_rigidez;i++){
             double min=9.0;
@@ -769,9 +770,9 @@ vector<vector<double> > elemento::flujo_elemental(vector<double> T) const{
             for(int j=0;j<n_nodos;j++){
                 double dist=0.0;
                 for(int k=0;k<n_dims;k++){
-                    dist+=pow((nodos_posiciones_naturales[i][k]-nodos_posiciones_naturales[j][k]), 2);
+                    dist+=pow((get<0>(g_q)[j][k]-nodos_posiciones_naturales[k][j]), 2);
                 }
-                if(dist<=min){
+                if(dist<=min){ 
                     if(dist==min){
                         promedios=true;
                         break;
@@ -814,6 +815,69 @@ vector<vector<double> > elemento::flujo_elemental(vector<double> T) const{
 
     //regresamos los flujos asociados a los nodos
     return flujo_asociado_al_nodo;
+    //return flujos;
+}
+
+vector<vector<double> > elemento::matriz_masa_elemental() const{
+    //k = \sum_p B^T D B det|J| w_p
+    //                          ┌recibimos todos los puntos de gauss y sus pesos
+    tuple<vector<vector<double> >, vector<double> > g_q=puntos_pesos_gauss(n_ptos_gauss_rigidez, geometria, interpolacion);
+    //                      ┌inicializamos la matriz k en ceros
+    vector<vector<double> > m_local(n_nodos, vector<double>(n_nodos, 0.0));
+
+    //iteramos sobre todos los puntos de gauss
+    for(int punto_gauss=0;punto_gauss<n_ptos_gauss_rigidez;punto_gauss++){
+
+        vector<double> N=Ns(get<0>(g_q)[punto_gauss]);
+
+        vector<vector<double> > N_T=transpuesta<double>(N);
+        vector<vector<double> > N_=transpuesta<double>(transpuesta<double>(N));
+
+        vector<vector<double> > M=multiplicar<double>(N_, N_T);
+
+        for(int i=0;i<n_nodos;i++){
+            for(int j=0;j<n_nodos;j++){
+                m_local[i][j]+=M[i][j];
+            }
+        }
+    }
+    
+    //regresamos la matriz de rigidez elemental ya formada
+    return m_local;
+}
+
+vector<double> elemento::vector_flujo_elemental(vector<double> T) const{
+    //primero conseguimos las temperaturas de los nodos del elemento
+    vector<double> T_e(n_nodos);
+    for(int i=0;i<n_nodos;i++) T_e[i]=T[nodos[i]->id];
+
+    tuple<vector<vector<double> >, vector<double> > g_q=puntos_pesos_gauss(n_ptos_gauss_rigidez, geometria, interpolacion);
+
+    vector<double> f_local(n_nodos, 0.0);
+
+    for(int punto_gauss=0;punto_gauss<n_ptos_gauss_fuerza;punto_gauss++){
+        
+        //    ┌determinante
+        //    |       ┌jacobiano               ┌inversa jacobiano              ┌calculamos "de golpe" el jacobiano, su inversa y su determinante
+        tuple<double, vector<vector<double> >, vector<vector<double> > > inf_J=crear_J(get<0>(g_q)[punto_gauss]);
+        
+        //                        ┌calculamos la matriz B
+        //                        |                    ┌inversa del jacobiano
+        //                        |                    |               ┌matriz de derivadas
+        vector<vector<double> > B=multiplicar<double>(get<2>(inf_J), DNs(get<0>(g_q)[punto_gauss], true));
+        
+        //                      ┌calculamos el producto D B
+        vector<vector<double> > D_B=multiplicar<double>(material.D, B);
+        vector<vector<double> > _D_B=multiplicar<double>(D_B, -1.0);
+
+        vector<double> _D_B_phi=multiplicar<double>(_D_B, T_e);
+
+        for(int i=0;i<n_nodos;i++){
+            f_local[i]+=_D_B_phi[i];
+        }
+    }
+
+    return f_local;
 }
 
 void elemento::ver(){
