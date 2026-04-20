@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <omp.h>
+#include <fstream>
 
 tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_file, bool verbose){
     ifstream archivo(dat_file.c_str());
@@ -184,7 +185,6 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
         get<1>(conds_neuman_plan[i])=buff_d;
         conds_neuman_plan_comp[buff_i-1]=buff_d;
     }
-
     getline(archivo, line);                //# Fuente volumétrica
     getline(archivo, line);                //# Número de condiciones
     getline(archivo, line);                //(n conds)
@@ -216,6 +216,7 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
         cout<<"Numero conds dirichlet: "<<n_conds_dirichlet<<endl;
         cout<<"Numero conds neumann lin: "<<n_conds_neuman_lin<<endl;
         cout<<"Numero conds neumann plan: "<<n_conds_neuman_plan<<endl;
+        cout<<"Numero conds neumann plan: "<<n_conds_neuman_vol<<endl;
         cout<<"Materiales: "<<endl;
         for(auto a:materiales){
             for(auto b:a){
@@ -253,6 +254,10 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
         for(int i=0;i<conds_neuman_plan.size();i++){
             cout<<get<0>(conds_neuman_plan[i])<<", "<<get<1>(conds_neuman_plan[i])<<endl;
         }
+        cout<<"Calor Vol:"<<endl;
+        for(int i=0;i<conds_neuman_vol.size();i++){
+            cout<<get<0>(conds_neuman_vol[i])<<", "<<get<1>(conds_neuman_vol[i])<<endl;
+        }
     }
     
     
@@ -266,7 +271,6 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
         get<0>(nodos[get<0>(conds_dirichlet[i])-1]->cond_dirichlet)=true;
         get<1>(nodos[get<0>(conds_dirichlet[i])-1]->cond_dirichlet)=get<1>(conds_dirichlet[i]);
     }
-
 
     //Creando los elementos (cualquier geometría)
     vector<elemento*> elementos(n_elems, nullptr);
@@ -299,6 +303,18 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
                                             eye<double>(materiales[materiales_por_elemento[i]-1][0], dimensiones), 
                                             conds_neuman_lin_comp[i]);
             }
+            //elementos 4 nodos
+            else if(nodos_de_elementos[i].size()==5){
+                nodos_de_elementos[i].pop_back();
+                elementos[i]=new elem_1d_4n(nodos_de_elementos[i], 
+                                            vector<struct nodo*>{nodos[nodos_de_elementos[i][0]-1], 
+                                                                 nodos[nodos_de_elementos[i][1]-1], 
+                                                                 nodos[nodos_de_elementos[i][2]-1],
+                                                                 nodos[nodos_de_elementos[i][3]-1]
+                                            }, 
+                                            eye<double>(materiales[materiales_por_elemento[i]-1][0], dimensiones), 
+                                            conds_neuman_lin_comp[i]);
+            }
 
             else{
                 cout<<"NO SE CAPTURARON LOS NODOS CORRECTAMENTE"<<endl;
@@ -310,6 +326,20 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
             if(nodos_de_elementos[i].size()<4){
                 cout<<"NO SE CAPTURARON LOS NODOS CORRECTAMENTE"<<endl;
                 return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+            }
+            //elementos 6 nodos
+            else if(nodos_de_elementos[i].size()==7){
+                nodos_de_elementos[i].pop_back();
+                elementos[i]=new elem_2d_6n(nodos_de_elementos[i], 
+                                            vector<struct nodo*>{nodos[nodos_de_elementos[i][0]-1], 
+                                                                 nodos[nodos_de_elementos[i][1]-1],
+                                                                 nodos[nodos_de_elementos[i][2]-1],
+                                                                 nodos[nodos_de_elementos[i][3]-1],
+                                                                 nodos[nodos_de_elementos[i][4]-1],
+                                                                 nodos[nodos_de_elementos[i][5]-1]
+                                            }, 
+                                            eye<double>(materiales[materiales_por_elemento[i]-1][0], dimensiones), 
+                                            conds_neuman_plan_comp[i]);
             }
             //elementos 3 nodos
             else if(nodos_de_elementos[i].size()==4){
@@ -329,8 +359,42 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
         }
         //caso elemento cuadrático
         else if(nodos_de_elementos[i][nodos_de_elementos[i].size()-1]==2){
-            cout<<"NO HAY IMPLEMENTACIÓN DE ELEMENTOS CUADRADOS"<<endl;
-            return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+            if(nodos_de_elementos[i].size()<5){
+                cout<<"NO SE CAPTURARON LOS NODOS CORRECTAMENTE"<<endl;
+                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+            }
+            //elementos 4 nodos
+            else if(nodos_de_elementos[i].size()==5){
+                nodos_de_elementos[i].pop_back();
+                elementos[i]=new elem_2d_4n(nodos_de_elementos[i], 
+                                            vector<struct nodo*>{nodos[nodos_de_elementos[i][0]-1], 
+                                                                 nodos[nodos_de_elementos[i][1]-1],
+                                                                 nodos[nodos_de_elementos[i][2]-1],
+                                                                 nodos[nodos_de_elementos[i][3]-1]
+                                            }, 
+                                            eye<double>(materiales[materiales_por_elemento[i]-1][0], dimensiones), 
+                                            conds_neuman_plan_comp[i]);
+            }
+            //elementos 8 nodos
+            else if(nodos_de_elementos[i].size()==9){
+                nodos_de_elementos[i].pop_back();
+                elementos[i]=new elem_2d_8n(nodos_de_elementos[i], 
+                                            vector<struct nodo*>{nodos[nodos_de_elementos[i][0]-1], 
+                                                                 nodos[nodos_de_elementos[i][1]-1],
+                                                                 nodos[nodos_de_elementos[i][2]-1],
+                                                                 nodos[nodos_de_elementos[i][3]-1],
+                                                                 nodos[nodos_de_elementos[i][4]-1],
+                                                                 nodos[nodos_de_elementos[i][5]-1],
+                                                                 nodos[nodos_de_elementos[i][6]-1],
+                                                                 nodos[nodos_de_elementos[i][7]-1]
+                                            }, 
+                                            eye<double>(materiales[materiales_por_elemento[i]-1][0], dimensiones), 
+                                            conds_neuman_plan_comp[i]);
+            }
+            else{
+                cout<<"NO SE CAPTURARON LOS NODOS CORRECTAMENTE"<<endl;
+                return make_tuple(vector<struct nodo*>{}, vector<elemento*>{}); 
+            }
         }
         //caso elemento circular
         else if(nodos_de_elementos[i][nodos_de_elementos[i].size()-1]==3){
@@ -351,6 +415,23 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
                                                                  nodos[nodos_de_elementos[i][1]-1],
                                                                  nodos[nodos_de_elementos[i][2]-1],
                                                                  nodos[nodos_de_elementos[i][3]-1]
+                                            }, 
+                                            eye<double>(materiales[materiales_por_elemento[i]-1][0], dimensiones), 
+                                            conds_neuman_vol_comp[i]);
+            }
+            else if(nodos_de_elementos[i].size()==11){
+                nodos_de_elementos[i].pop_back();
+                elementos[i]=new elem_3d_10n(nodos_de_elementos[i], 
+                                            vector<struct nodo*>{nodos[nodos_de_elementos[i][0]-1], 
+                                                                 nodos[nodos_de_elementos[i][1]-1],
+                                                                 nodos[nodos_de_elementos[i][2]-1],
+                                                                 nodos[nodos_de_elementos[i][3]-1],
+                                                                 nodos[nodos_de_elementos[i][4]-1],
+                                                                 nodos[nodos_de_elementos[i][5]-1],
+                                                                 nodos[nodos_de_elementos[i][6]-1],
+                                                                 nodos[nodos_de_elementos[i][7]-1],
+                                                                 nodos[nodos_de_elementos[i][8]-1],
+                                                                 nodos[nodos_de_elementos[i][9]-1]
                                             }, 
                                             eye<double>(materiales[materiales_por_elemento[i]-1][0], dimensiones), 
                                             conds_neuman_vol_comp[i]);
@@ -388,8 +469,9 @@ tuple<vector<struct nodo*>, vector<elemento*> > lector_dat(const string& dat_fil
     }
     
     return make_tuple(nodos, elementos);
-
-    //return make_tuple(vector<struct nodo*>{}, vector<elemento*>{});
+    
+    return make_tuple(vector<struct nodo*>{}, vector<elemento*>{});
+    
 }
 
 void escribir_respuesta_estatica(vector<double> phi, string nombre){

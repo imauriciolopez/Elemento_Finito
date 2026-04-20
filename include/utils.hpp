@@ -8,6 +8,7 @@
 #include <unordered_map>
 #include <typeinfo>
 #include <tuple>
+#include <fstream>
 
 using namespace std;
 
@@ -59,6 +60,25 @@ template <typename T> vector<T> multiplicar(vector<T> A, T elem){
     return C;
 }
 
+template <typename T> vector<T> multiplicar(const vector<vector<T>> A, const vector<T> v){
+    int n=A.size(), m=A[0].size();
+
+    //verificación básica
+    if(m != v.size()){
+        throw runtime_error("Error: las dimensiones no coinciden.");
+    }
+
+    vector<T> resultado(n, 0);
+
+    for(int i=0;i<n;i++){
+        for(int k=0;k<m;k++){
+            resultado[i]+=A[i][k]*v[k];
+        }
+    }
+
+    return resultado;
+}
+
 template <typename T> vector<vector<T> > transpuesta(const vector<vector<T>> A){
     int n=A.size(), m=A[0].size();
 
@@ -68,6 +88,18 @@ template <typename T> vector<vector<T> > transpuesta(const vector<vector<T>> A){
         for (int j=0;j<m;j++){
             C[j][i]=A[i][j];
         }
+    }
+
+    return C;
+}
+
+template <typename T> vector<vector<T> > transpuesta(const vector<T> A){
+    int n=A.size();
+
+    vector<T> C(1, vector<T>(n));
+
+    for(int i=0;i<n;i++){
+        C[0][i]=A[i];
     }
 
     return C;
@@ -129,6 +161,7 @@ struct material{
 class elemento{
 public:
     string geometria;
+    string interpolacion;
     int n_dims;
     int n_nodos;
     int n_ptos_gauss_fuerza;
@@ -137,8 +170,9 @@ public:
     struct material material;
     double Q;
     vector<vector<double> > nodos_posiciones;
+    vector<vector<double> > nodos_posiciones_naturales;
 
-    elemento(int dims, int nodos, int n_ptos_gauss_rigidez_, int n_ptos_gauss_fuerza_, string geo):n_dims(dims), n_nodos(nodos), geometria(geo), n_ptos_gauss_rigidez(n_ptos_gauss_rigidez_), n_ptos_gauss_fuerza(n_ptos_gauss_fuerza_){}
+    elemento(int dims, int nodos, int n_ptos_gauss_rigidez_, int n_ptos_gauss_fuerza_, string geo, string inter):n_dims(dims), n_nodos(nodos), geometria(geo), n_ptos_gauss_rigidez(n_ptos_gauss_rigidez_), n_ptos_gauss_fuerza(n_ptos_gauss_fuerza_), interpolacion(inter){}
 
     virtual vector<double> Ns(const vector<double> rho) const=0;
     virtual vector<vector<double> > DNs(const vector<double> rho, bool transposicion) const=0;
@@ -148,17 +182,17 @@ public:
     //recibe un apuntador de double 
     tuple<double, vector<vector<double> >, vector<vector<double> > > crear_J(vector<double> rho) const;
 
-    //┌virtual hace que la declaración del método exista en la clase padre, pero se tiene que definir en cada clase hijo
-    //|                                                       ┌const significa que no va a cambiar el objeto original
+    //                                                 ┌const significa que no va a cambiar el objeto original
     vector<vector<double> > matriz_rigidez_elemental() const;
     vector<double> vector_fuerza_elemental() const;
+    vector<vector<double> > flujo_elemental(vector<double> T) const;
 
     virtual ~elemento() {}
 
     void ver();
 };
 
-tuple<vector<vector<double> >, vector<double> > puntos_pesos_gauss(int n, string geo);
+tuple<vector<vector<double> >, vector<double> > puntos_pesos_gauss(int n, string geo, string interpolacion);
 
 
 

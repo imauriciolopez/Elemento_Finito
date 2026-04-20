@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <omp.h>
+#include <fstream>
 
 void hello_world_utils(){
     cout<<"Hello, world! (utils)"<<endl;
@@ -65,7 +66,7 @@ vector<double> factorizacion_choleski_llt(vector<vector<double> > arri, vector<d
     return salida;
 }
 
-tuple<vector<vector<double> >, vector<double> > puntos_pesos_gauss(int n, string geo){
+tuple<vector<vector<double> >, vector<double> > puntos_pesos_gauss(int n, string geo, string interpolacion){
     //FORMATO:                     PUNTO               PESO
     if(geo=="lineal"){
         //obtenidas de https://pomax.github.io/bezierinfo/legendre-gauss.html
@@ -316,6 +317,182 @@ tuple<vector<vector<double> >, vector<double> > puntos_pesos_gauss(int n, string
             default:{return make_tuple(vector<vector<double> >{{}}, vector<double>{});}
         }
     }
+    else if(geo=="cuadrangular"){ 
+        //obtenidas combinando en 2D los pesos y puntos de 1D
+        switch(n){
+            case(1):{
+                tuple<vector<vector<double> >, vector<double> > p_1=puntos_pesos_gauss(1, "lineal", "lagrangiana");
+                tuple<vector<vector<double> >, vector<double> > p_2=puntos_pesos_gauss(1, "lineal", "lagrangiana");
+                vector<vector<double> > elem_1{{(get<0>(p_1))[0][0], (get<0>(p_2))[0][0]}};
+                vector<double>          elem_2{(get<1>(p_1))[0]*(get<1>(p_2))[0]};
+                return make_tuple(elem_1, elem_2);
+            }
+            case(2):{
+                tuple<vector<vector<double> >, vector<double> > p_1=puntos_pesos_gauss(2, "lineal", "lagrangiana");
+                tuple<vector<vector<double> >, vector<double> > p_2=puntos_pesos_gauss(1, "lineal", "lagrangiana");
+                vector<vector<double> > elem_1{{(get<0>(p_1))[0][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[0][0]}};
+
+                vector<double>          elem_2{(get<1>(p_1))[0]*(get<1>(p_2))[0], 
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[0]};
+                return make_tuple(elem_1, elem_2);
+            }
+            case(3):{
+                tuple<vector<vector<double> >, vector<double> > p_1=puntos_pesos_gauss(3, "lineal", "lagrangiana");
+                tuple<vector<vector<double> >, vector<double> > p_2=puntos_pesos_gauss(1, "lineal", "lagrangiana");
+                vector<vector<double> > elem_1{{(get<0>(p_1))[0][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[2][0], (get<0>(p_2))[0][0]}};
+
+                vector<double>          elem_2{(get<1>(p_1))[0]*(get<1>(p_2))[0], 
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[2]*(get<1>(p_2))[0]};
+                return make_tuple(elem_1, elem_2);
+            }
+            case(4):{
+                tuple<vector<vector<double> >, vector<double> > p_1=puntos_pesos_gauss(2, "lineal", "lagrangiana");
+                tuple<vector<vector<double> >, vector<double> > p_2=puntos_pesos_gauss(2, "lineal", "lagrangiana");
+                vector<vector<double> > elem_1{{(get<0>(p_1))[0][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[1][0]},
+                                                {(get<0>(p_1))[0][0], (get<0>(p_2))[1][0]}};
+
+                vector<double>          elem_2{(get<1>(p_1))[0]*(get<1>(p_2))[0], 
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[1],
+                                                (get<1>(p_1))[0]*(get<1>(p_2))[1]};
+                return make_tuple(elem_1, elem_2);
+            }
+            case(5):{
+                tuple<vector<vector<double> >, vector<double> > p_1=puntos_pesos_gauss(5, "lineal", "lagrangiana");
+                tuple<vector<vector<double> >, vector<double> > p_2=puntos_pesos_gauss(1, "lineal", "lagrangiana");
+                vector<vector<double> > elem_1{{(get<0>(p_1))[0][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[2][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[3][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[4][0], (get<0>(p_2))[0][0]}};
+
+                vector<double>          elem_2{(get<1>(p_1))[0]*(get<1>(p_2))[0], 
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[2]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[3]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[4]*(get<1>(p_2))[0]};
+                return make_tuple(elem_1, elem_2);
+            }
+            case(6):{
+                tuple<vector<vector<double> >, vector<double> > p_1=puntos_pesos_gauss(3, "lineal", "lagrangiana");
+                tuple<vector<vector<double> >, vector<double> > p_2=puntos_pesos_gauss(2, "lineal", "lagrangiana");
+                vector<vector<double> > elem_1{{(get<0>(p_1))[0][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[2][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[2][0], (get<0>(p_2))[1][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[1][0]},
+                                                {(get<0>(p_1))[0][0], (get<0>(p_2))[1][0]}};
+
+                vector<double>          elem_2{(get<1>(p_1))[0]*(get<1>(p_2))[0], 
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[2]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[2]*(get<1>(p_2))[1],
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[1],
+                                                (get<1>(p_1))[0]*(get<1>(p_2))[1]};
+                return make_tuple(elem_1, elem_2);
+            }
+            case(7):{
+                tuple<vector<vector<double> >, vector<double> > p_1=puntos_pesos_gauss(7, "lineal", "lagrangiana");
+                tuple<vector<vector<double> >, vector<double> > p_2=puntos_pesos_gauss(1, "lineal", "lagrangiana");
+                vector<vector<double> > elem_1{{(get<0>(p_1))[0][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[2][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[3][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[4][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[5][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[6][0], (get<0>(p_2))[0][0]}};
+
+                vector<double>          elem_2{(get<1>(p_1))[0]*(get<1>(p_2))[0], 
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[2]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[3]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[4]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[5]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[6]*(get<1>(p_2))[0]};
+                return make_tuple(elem_1, elem_2);
+            }
+            case(8):{
+                tuple<vector<vector<double> >, vector<double> > p_1=puntos_pesos_gauss(4, "lineal", "lagrangiana");
+                tuple<vector<vector<double> >, vector<double> > p_2=puntos_pesos_gauss(2, "lineal", "lagrangiana");
+                vector<vector<double> > elem_1{{(get<0>(p_1))[0][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[2][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[3][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[3][0], (get<0>(p_2))[1][0]},
+                                                {(get<0>(p_1))[2][0], (get<0>(p_2))[1][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[1][0]},
+                                                {(get<0>(p_1))[0][0], (get<0>(p_2))[1][0]}};
+
+                vector<double>          elem_2{(get<1>(p_1))[0]*(get<1>(p_2))[0], 
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[2]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[3]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[3]*(get<1>(p_2))[1],
+                                                (get<1>(p_1))[2]*(get<1>(p_2))[1],
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[1],
+                                                (get<1>(p_1))[0]*(get<1>(p_2))[1]};
+                return make_tuple(elem_1, elem_2);
+            }
+            case(9):{
+                tuple<vector<vector<double> >, vector<double> > p_1=puntos_pesos_gauss(3, "lineal", "lagrangiana");
+                tuple<vector<vector<double> >, vector<double> > p_2=puntos_pesos_gauss(3, "lineal", "lagrangiana");
+                vector<vector<double> > elem_1{{(get<0>(p_1))[0][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[2][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[2][0], (get<0>(p_2))[1][0]},
+                                                {(get<0>(p_1))[2][0], (get<0>(p_2))[2][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[2][0]},
+                                                {(get<0>(p_1))[0][0], (get<0>(p_2))[2][0]},
+                                                {(get<0>(p_1))[0][0], (get<0>(p_2))[1][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[1][0]}};
+
+                vector<double>          elem_2{(get<1>(p_1))[0]*(get<1>(p_2))[0], 
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[2]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[2]*(get<1>(p_2))[1],
+                                                (get<1>(p_1))[2]*(get<1>(p_2))[2],
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[2],
+                                                (get<1>(p_1))[0]*(get<1>(p_2))[2],
+                                                (get<1>(p_1))[0]*(get<1>(p_2))[1],
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[1]};
+                return make_tuple(elem_1, elem_2);
+            }
+            case(10):{
+                tuple<vector<vector<double> >, vector<double> > p_1=puntos_pesos_gauss(5, "lineal", "lagrangiana");
+                tuple<vector<vector<double> >, vector<double> > p_2=puntos_pesos_gauss(2, "lineal", "lagrangiana");
+                vector<vector<double> > elem_1{{(get<0>(p_1))[0][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[2][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[3][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[4][0], (get<0>(p_2))[0][0]},
+                                                {(get<0>(p_1))[4][0], (get<0>(p_2))[1][0]},
+                                                {(get<0>(p_1))[3][0], (get<0>(p_2))[1][0]},
+                                                {(get<0>(p_1))[2][0], (get<0>(p_2))[1][0]},
+                                                {(get<0>(p_1))[1][0], (get<0>(p_2))[1][0]},
+                                                {(get<0>(p_1))[0][0], (get<0>(p_2))[1][0]}};
+
+                vector<double>          elem_2{(get<1>(p_1))[0]*(get<1>(p_2))[0], 
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[2]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[3]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[4]*(get<1>(p_2))[0],
+                                                (get<1>(p_1))[4]*(get<1>(p_2))[1],
+                                                (get<1>(p_1))[3]*(get<1>(p_2))[1],
+                                                (get<1>(p_1))[2]*(get<1>(p_2))[1],
+                                                (get<1>(p_1))[1]*(get<1>(p_2))[1],
+                                                (get<1>(p_1))[0]*(get<1>(p_2))[1]};
+                return make_tuple(elem_1, elem_2);
+            }
+            default:{return make_tuple(vector<vector<double> >{{}}, vector<double>{});}
+        }
+
+    }  
     else if(geo=="tetrahedrica"){
         switch(n){//obtenidas de https://people.sc.fsu.edu/~jburkardt/datasets/quadrature_rules_tet/quadrature_rules_tet.html
             case(1):{//keast0
@@ -379,7 +556,6 @@ tuple<vector<vector<double> >, vector<double> > puntos_pesos_gauss(int n, string
     else{
         return make_tuple(vector<vector<double> >{{}}, vector<double>{});
     }
-
 }
 
 tuple<double, vector<vector<double> > > invertir_matriz(vector<vector<double> > mat, double toler, bool det){
@@ -470,7 +646,6 @@ tuple<double, vector<vector<double> > > invertir_matriz(vector<vector<double> > 
 
 tuple<double, vector<vector<double> >, vector<vector<double> > > elemento::crear_J(vector<double> rho) const{
     vector<vector<double> > J=multiplicar<double>(DNs(rho, true), nodos_posiciones);
-    //vector<vector<double> > J=multiplicar<double>(nodos_posiciones, DNs(rho, false));
 
     tuple<double, vector<vector<double> > > det_J_inv=invertir_matriz(J);
 
@@ -480,17 +655,18 @@ tuple<double, vector<vector<double> >, vector<vector<double> > > elemento::crear
 vector<vector<double> > elemento::matriz_rigidez_elemental() const{
     //k = \sum_p B^T D B det|J| w_p
     //                          ┌recibimos todos los puntos de gauss y sus pesos
-    tuple<vector<vector<double> >, vector<double> > g_q=puntos_pesos_gauss(n_ptos_gauss_rigidez, geometria);
+    tuple<vector<vector<double> >, vector<double> > g_q=puntos_pesos_gauss(n_ptos_gauss_rigidez, geometria, interpolacion);
     //                      ┌inicializamos la matriz k en ceros
     vector<vector<double> > k_local(n_nodos, vector<double>(n_nodos, 0.0));
 
     
     //iteramos sobre todos los puntos de gauss
     for(int punto_gauss=0;punto_gauss<n_ptos_gauss_rigidez;punto_gauss++){
+        
         //    ┌determinante
         //    |       ┌jacobiano               ┌inversa jacobiano              ┌calculamos "de golpe" el jacobiano, su inversa y su determinante
         tuple<double, vector<vector<double> >, vector<vector<double> > > inf_J=crear_J(get<0>(g_q)[punto_gauss]);
-                
+        
         //                        ┌calculamos la matriz B
         //                        |                    ┌inversa del jacobiano
         //                        |                    |               ┌matriz de derivadas
@@ -520,7 +696,7 @@ vector<double> elemento::vector_fuerza_elemental() const{
     //f = \sum_p N^T Q det|J| w_p
 
     //                          ┌recibimos todos los puntos de gauss y sus pesos
-    tuple<vector<vector<double> >, vector<double> > g_q=puntos_pesos_gauss(n_ptos_gauss_fuerza, geometria);
+    tuple<vector<vector<double> >, vector<double> > g_q=puntos_pesos_gauss(n_ptos_gauss_fuerza, geometria, interpolacion);
     //                      ┌inicializamos el vector de fuerza elemental en ceros
     vector<double> f_local(n_nodos, 0.0);
     
@@ -540,8 +716,109 @@ vector<double> elemento::vector_fuerza_elemental() const{
     return f_local;
 }
 
+vector<vector<double> > elemento::flujo_elemental(vector<double> T) const{
+    //q = - D B T
+
+    //primero conseguimos las temperaturas de los nodos del elemento
+    vector<double> T_e(n_nodos);
+    for(int i=0;i<n_nodos;i++) T_e[i]=T[nodos[i]->id];
+
+    //                          ┌recibimos todos los puntos de gauss y sus pesos (en este caso solo vamos a usar los puntos, no los pesos)
+    tuple<vector<vector<double> >, vector<double> > g_q=puntos_pesos_gauss(n_ptos_gauss_rigidez, geometria, interpolacion);
+    //                      ┌inicializamos la matriz de los flujos en ceros
+    vector<vector<double> > flujos(n_ptos_gauss_rigidez, vector<double>(n_dims, 0.0));
+
+    
+    //iteramos sobre todos los puntos de gauss
+    for(int punto_gauss=0;punto_gauss<n_ptos_gauss_rigidez;punto_gauss++){
+        //    ┌determinante
+        //    |       ┌jacobiano               ┌inversa jacobiano              ┌calculamos "de golpe" el jacobiano, su inversa y su determinante
+        tuple<double, vector<vector<double> >, vector<vector<double> > > inf_J=crear_J(get<0>(g_q)[punto_gauss]);
+                
+        //                        ┌calculamos la matriz B
+        //                        |                    ┌inversa del jacobiano
+        //                        |                    |               ┌matriz de derivadas
+        vector<vector<double> > B=multiplicar<double>(get<2>(inf_J), DNs(get<0>(g_q)[punto_gauss], true));
+        
+        //                      ┌calculamos el producto D B
+        vector<vector<double> > D_B=multiplicar<double>(material.D, B);
+
+        //                      ┌calculamos el producto D B T
+        vector<double> D_B_T=multiplicar<double>(D_B, T_e);
+
+        //                      ┌cobtenemos q
+        vector<double> q=multiplicar<double>(D_B_T, -1.0);
+
+        for(int i=0;i<n_dims;i++){
+            flujos[punto_gauss][i]=q[i];
+        }
+    }
+    
+    //una vez calculados los flujos por punto de gauss, vamos a asociarlos con el nodo que tenga mas cercano
+    //los flujos en cada nodo van a ser el promedio de todos los flujos calculados en el nodo, en los siguientes casos:
+    //no hay la misma cantidad de nodos a puntos de gauss (para integrar la matriz de rigidez)
+    //algún punto de gauss es equidistante a algun nodo
+
+    bool promedios=(n_ptos_gauss_rigidez!=n_nodos)?(true):(false);
+    vector<vector<double> > flujo_asociado_al_nodo(n_nodos, vector<double>(n_dims, 0.0));
+
+    if(!promedios){
+        for(int i=0;i<n_ptos_gauss_rigidez;i++){
+            double min=9.0;
+            int nodo_correcto=-1;
+            for(int j=0;j<n_nodos;j++){
+                double dist=0.0;
+                for(int k=0;k<n_dims;k++){
+                    dist+=pow((nodos_posiciones_naturales[i][k]-nodos_posiciones_naturales[j][k]), 2);
+                }
+                if(dist<=min){
+                    if(dist==min){
+                        promedios=true;
+                        break;
+                    }
+                    else{
+                        min=dist;
+                        nodo_correcto=j;
+                    }
+                }
+            }
+            if(nodo_correcto==-1){
+                //en caso de que ningún nodo haya sido seleccionado, hubo un error desconocido
+                promedios=true;
+                break;
+            }
+            else{
+                for(int k=0;k<n_dims;k++){
+                    flujo_asociado_al_nodo[nodo_correcto][k]=flujos[i][k];
+                }
+            }
+            if(promedios) break;
+        }
+    }
+    else{
+        vector<double> suma_flujos(n_dims, 0.0);
+        for(int i=0;i<flujos.size();i++){
+            for(int k=0;k<n_dims;k++){
+                suma_flujos[k]+=flujos[i][k];
+            }
+        }
+        for(int k=0;k<n_dims;k++){
+            suma_flujos[k]/=(double)(flujos.size());
+        }
+        for(int i=0;i<n_nodos;i++){
+            for(int k=0;k<n_dims;k++){
+                flujo_asociado_al_nodo[i][k]=suma_flujos[k];
+            }
+        }
+    }
+
+    //regresamos los flujos asociados a los nodos
+    return flujo_asociado_al_nodo;
+}
+
 void elemento::ver(){
     cout<<"GEO-> "<<geometria<<endl;
+    cout<<"INTER-> "<<interpolacion<<endl;
     cout<<"n dims-> "<<n_dims<<endl;
     cout<<"n nodos-> "<<n_nodos<<endl;
     cout<<"n pts gauss vect fuerza-> "<<n_ptos_gauss_fuerza<<endl;

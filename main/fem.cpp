@@ -15,11 +15,13 @@ using namespace std;
 //CAMBIAR MATERIAL DE ELEMENTO, PASAR DE OBJETO A APUNTADOR
 
 int main(int argc, char *argv[]){
+    
     tuple<vector<struct nodo*>, vector<elemento*> >lista=lector_dat((string)(argv[1]), true);
 
     vector<struct nodo*> nodos=get<0>(lista);
     vector<elemento*> elementos=get<1>(lista);
-
+    
+    
     if(!nodos.empty()&&!elementos.empty()){
         cout<<"GENERACIÓN DE NODOS Y ELEMENTOS, PROCEDIENDO AL CALCULO"<<endl;
     }
@@ -59,6 +61,7 @@ int main(int argc, char *argv[]){
 
     cout<<"CREANDO ENSAMBLE DE MATRIZ DE RIGIDEZ Y VECTOR DE FUERZA"<<endl;
 
+    
     for(int i=0;i<n_elems;i++){
         if(n_nodos<100)cout<<"mat_k ";
         
@@ -71,11 +74,11 @@ int main(int argc, char *argv[]){
         if(n_nodos<100)cout<<" finalizados "<<i<<endl;
 
         //ensamblamos
-        for(int x=0;x<elementos[0]->n_nodos;x++){
-            for(int y=0;y<elementos[0]->n_nodos;y++){
-                mat_k_global[elementos[i]->nodos[x]->id][elementos[i]->nodos[y]->id]+=mat_k[x][y];
+        for(int j=0;j<elementos[0]->n_nodos;j++){
+            for(int k=0;k<elementos[0]->n_nodos;k++){
+                mat_k_global[elementos[i]->nodos[j]->id][elementos[i]->nodos[k]->id]+=mat_k[j][k];
             }
-            vect_f_global[elementos[i]->nodos[x]->id]+=vect_f[x];
+            vect_f_global[elementos[i]->nodos[j]->id]+=vect_f[j];
         }
         if(n_nodos>1000){
             if(i%int(floor(n_elems/10))==0) cout<<"AVANCE: "<<(n_elems/i)*100<<"%"<<endl;
@@ -83,7 +86,8 @@ int main(int argc, char *argv[]){
     }
     
     cout<<"ENSAMBLE CREADO EXITOSAMENTE, APLICANDO CONDICIONES"<<endl;
-
+    
+    
     //APLICACION DE CONDICIONES
     for(int i=0;i<n_nodos;i++){
         //iterar sobre todos los nodos con temperatura fija
@@ -137,7 +141,10 @@ int main(int argc, char *argv[]){
         cout<<"----------------------"<<endl;
     }
     
-    escribir_respuesta_estatica(phi, (string)(argv[2]));
+    string titulo="GiD Post Results File 1.0";
+    string subtitulo="Result \"Calor\" \"Heat\" 1 Scalar OnNodes";
+
+    escribir_respuesta<double>(phi, (string)(argv[2]), titulo, subtitulo);
 
     if(!nodos.empty()) for(int i=0;i<nodos.size();i++) delete nodos[i];
     if(!elementos.empty()) for(int i=0;i<elementos.size();i++) delete elementos[i];

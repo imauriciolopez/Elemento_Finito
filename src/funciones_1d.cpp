@@ -6,37 +6,201 @@
 #include <stdlib.h>
 #include <omp.h>
 #include <tuple>
+#include <fstream>
 
 void hello_world_funciones(){
     cout<<"Hello, world! (funciones)"<<endl;
 }
 
+//1D---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 vector<double> elem_1d_2n::Ns(const vector<double> rho) const{
-    return {{(1.0-rho[0])/2.0, (1.0+rho[0])/2.0}};
+    return {{(1.0-rho[0])/2.0, 
+             (1.0+rho[0])/2.0}};
 }
 
 vector<vector<double> > elem_1d_2n::DNs(const vector<double> rho, bool transposicion) const{
-    if(transposicion) return vector<vector<double> > {{-0.5, 0.5}};
-    else return vector<vector<double> > {{-0.5}, {0.5}};
+    if(transposicion) return vector<vector<double> > {{-0.5, 
+                                                        0.5}};
+    else return vector<vector<double> > {{-0.5}, 
+                                         {0.5}};
 }
 
+//------------
+
 vector<double> elem_1d_3n::Ns(const vector<double> rho) const{
-    return {{(rho[0]-pow(rho[0], 2.0))/2.0, 1-pow(rho[0], 2.0), (rho[0]+pow(rho[0], 2.0))/2.0}};
+    return {{(pow(rho[0], 2.0)-rho[0])/2.0, 
+              1-pow(rho[0], 2.0), 
+             (pow(rho[0], 2.0)+rho[0])/2.0}};
 }
 
 vector<vector<double> > elem_1d_3n::DNs(const vector<double> rho, bool transposicion) const{
-    if(transposicion) return vector<vector<double> > {{(2*rho[0]-1.0)/2.0, -2.0*rho[0], (2*rho[0]+1.0)/2.0}};
-    else return vector<vector<double> > {{(2*rho[0]-1.0)/2.0}, {-2.0*rho[0]}, {(2*rho[0]+1.0)/2.0}};
+    if(transposicion) return vector<vector<double> > {{(2*rho[0]-1.0)/2.0, 
+                                                       -2.0*rho[0], 
+                                                       (2*rho[0]+1.0)/2.0}};
+    else return vector<vector<double> > {{(2*rho[0]-1.0)/2.0}, 
+                                         {-2.0*rho[0]}, 
+                                         {(2*rho[0]+1.0)/2.0}};
 }
 
+//------------
+
+vector<double> elem_1d_4n::Ns(const vector<double> rho) const{
+    return {{-0.5625*pow(rho[0], 3.0)+0.5625*pow(rho[0], 2)  +0.0625*rho[0]-0.0625, 
+              1.6875*pow(rho[0], 3.0)-0.5625*pow(rho[0], 2.0)-1.6875*rho[0]+0.5625, 
+             -1.6875*pow(rho[0], 3.0)-0.5625*pow(rho[0], 2.0)+1.6875*rho[0]+0.5625,
+              0.5625*pow(rho[0], 3.0)+0.5625*pow(rho[0], 2)  -0.0625*rho[0]-0.0625}};
+}
+
+vector<vector<double> > elem_1d_4n::DNs(const vector<double> rho, bool transposicion) const{
+    if(transposicion) return vector<vector<double> > {{-1.6875*pow(rho[0], 2)+1.6875*rho[0]+0.0625, 
+                                                        5.0625*pow(rho[0], 2)-1.6875*rho[0]-1.6875, 
+                                                       -5.0625*pow(rho[0], 2)-1.6875*rho[0]+1.6875,
+                                                        1.6875*pow(rho[0], 2)+1.6875*rho[0]-0.0625}};
+    else return vector<vector<double> > {{-1.6875*pow(rho[0], 2)+1.6875*rho[0]+0.0625}, 
+                                          {5.0625*pow(rho[0], 2)-1.6875*rho[0]-1.6875}, 
+                                         {-5.0625*pow(rho[0], 2)-1.6875*rho[0]+1.6875},
+                                          {1.6875*pow(rho[0], 2)+1.6875*rho[0]-0.0625}};
+}
+
+//2D---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 vector<double> elem_2d_3n::Ns(const vector<double> rho) const{
-    return {{1-rho[0]-rho[1], rho[0], rho[1]}};
+    return {{1-rho[0]-rho[1], 
+             rho[0], 
+             rho[1]}};
 }
 
 vector<vector<double> > elem_2d_3n::DNs(const vector<double> rho, bool transposicion) const{
-    if(transposicion) return vector<vector<double> > {{-1, 1, 0}, {-1, 0, 1}};
-    else return vector<vector<double> > {{-1, -1}, {1, 0}, {0, 1}};
+    if(transposicion) return vector<vector<double> > {{-1, 
+                                                        1, 
+                                                        0}, 
+                                                      {-1, 
+                                                        0, 
+                                                        1}};
+    else return vector<vector<double> > {{-1, 
+                                          -1}, 
+                                          {1, 
+                                           0}, 
+                                          {0, 
+                                           1}};
 }
+
+//------------
+
+vector<double> elem_2d_4n::Ns(const vector<double> rho) const{
+    return {{((1-rho[0])/2.0)*((1-rho[1])/2.0), 
+             ((1+rho[0])/2.0)*((1-rho[1])/2.0),
+             ((1+rho[0])/2.0)*((1+rho[1])/2.0),
+             ((1-rho[0])/2.0)*((1+rho[1])/2.0)}};
+}
+
+vector<vector<double> > elem_2d_4n::DNs(const vector<double> rho, bool transposicion) const{
+    if(transposicion) return vector<vector<double> > {{(-1.0/2.0)*((1-rho[1])/2.0),
+                                                       ( 1.0/2.0)*((1-rho[1])/2.0),
+                                                       ( 1.0/2.0)*((1+rho[1])/2.0),
+                                                       (-1.0/2.0)*((1+rho[1])/2.0)},
+                                                      {(-1.0/2.0)*((1-rho[0])/2.0),
+                                                       (-1.0/2.0)*((1+rho[0])/2.0),
+                                                       ( 1.0/2.0)*((1+rho[0])/2.0),
+                                                       ( 1.0/2.0)*((1-rho[0])/2.0)}};
+    else return vector<vector<double> > {{(-1.0/2.0)*((1-rho[1])/2.0),
+                                          (-1.0/2.0)*((1-rho[0])/2.0)},
+                                         {( 1.0/2.0)*((1-rho[1])/2.0),
+                                          (-1.0/2.0)*((1+rho[0])/2.0)},
+                                         {( 1.0/2.0)*((1+rho[1])/2.0),
+                                          ( 1.0/2.0)*((1+rho[0])/2.0)},
+                                         {(-1.0/2.0)*((1+rho[1])/2.0),
+                                          ( 1.0/2.0)*((1-rho[0])/2.0)}};
+}
+
+//------------
+
+vector<double> elem_2d_6n::Ns(const vector<double> rho) const{
+    return {{(1.0-2.0*rho[0]-2*rho[1])*(1.0-rho[0]-rho[1]), //VERIFICADA
+             4.0*(1.0-rho[0]-rho[1])*rho[0],                //VERIFICADA
+             (2.0*rho[0]-1)*rho[0],                         //VERIFICADA
+             4.0*rho[0]*rho[1],                             //VERIFICADA
+             (2.0*rho[1]-1)*rho[1],                         //VERIFICADA
+             4.0*(1.0-rho[0]-rho[1])*rho[1]}};              //VERIFICADA
+}
+
+vector<vector<double> > elem_2d_6n::DNs(const vector<double> rho, bool transposicion) const{
+    if(transposicion) return vector<vector<double> > {{-3.0+4.0*rho[0]+4.0*rho[1],  //VERIFICADA
+                                                       4.0-8.0*rho[0]-4.0*rho[1],   //VERIFICADA
+                                                        4.0*rho[0]-1,               //VERIFICADA
+                                                        4.0*rho[1],                 //VERIFICADA
+                                                        0.0,                        //VERIFICADA
+                                                        -4.0*rho[1]},               //VERIFICADA
+                                                      {-3.0+4.0*rho[0]+4.0*rho[1],  //VERIFICADA
+                                                        -4.0*rho[0],                //VERIFICADA
+                                                        0.0,                        //VERIFICADA
+                                                        4.0*rho[0],                 //VERIFICADA
+                                                        4.0*rho[1]-1,               //VERIFICADA
+                                                        4.0-4.0*rho[0]-8.0*rho[1]}};//VERIFICADA
+    else return vector<vector<double> > {{-3.0+4.0*rho[0]+4.0*rho[1],               //VERIFICADA
+                                          -3.0+4.0*rho[0]+4.0*rho[1]},              //VERIFICADA
+                                         {4.0-8.0*rho[0]-4.0*rho[1],                //VERIFICADA
+                                          -4.0*rho[0]},                             //VERIFICADA
+                                         {4.0*rho[0]-1,                             //VERIFICADA
+                                          0.0},                                     //VERIFICADA
+                                         {4.0*rho[1],                               //VERIFICADA
+                                          4.0*rho[0]},                              //VERIFICADA
+                                         {0.0,                                      //VERIFICADA
+                                          4.0*rho[1]-1},                            //VERIFICADA
+                                         {-4.0*rho[1],                              //VERIFICADA
+                                          4.0-4.0*rho[0]-8.0*rho[1]}};              //VERIFICADA
+}
+
+//------------
+
+vector<double> elem_2d_8n::Ns(const vector<double> rho) const{
+    return {{(1.0/4.0)*(1-rho[0])*(rho[1]-1)*(rho[0]+rho[1]+1), //VERIFICADA
+             (1.0/2.0)*(1-pow(rho[0], 2))*(1-rho[1]),           //VERIFICADA
+             (1.0/4.0)*(1+rho[0])*(rho[1]-1)*(-rho[0]+rho[1]+1),//VERIFICADA
+             (1.0/2.0)*(1+rho[0])*(1-pow(rho[1], 2)),           //VERIFICADA
+             (1.0/4.0)*(1+rho[0])*(1+rho[1])*( rho[0]+rho[1]-1),//VERIFICADA
+             (1.0/2.0)*(1-pow(rho[0], 2))*(1+rho[1]),           //VERIFICADA
+             (1.0/4.0)*(rho[0]-1)*(1+rho[1])*(rho[0]-rho[1]+1), //VERIFICADA
+             (1.0/2.0)*(1-rho[0])*(1-pow(rho[1], 2))}};         //VERIFICADA
+}
+
+vector<vector<double> > elem_2d_8n::DNs(const vector<double> rho, bool transposicion) const{
+    if(transposicion) return vector<vector<double> > {{-(1.0/4.0)*(rho[1]-1)*(2*rho[0]+rho[1]), //1, p VERIFICADA
+                                                       (rho[1]-1)*rho[0],                       //2, p VERIFICADA
+                                                       -(1.0/4.0)*(rho[1]-1)*(2*rho[0]-rho[1]), //3, p VERIFICADA
+                                                       (1.0/2.0)*(1-pow(rho[1], 2)),            //4, p VERIFICADA
+                                                       (1.0/4.0)*(rho[1]+1)*(2*rho[0]+rho[1]),  //5, p VERIFICADA
+                                                       -1.0*(rho[1]+1)*rho[0],                  //6, p VERIFICADA
+                                                       (1.0/4.0)*(rho[1]+1)*(2*rho[0]-rho[1]),  //7, p VERIFICADA
+                                                       (1.0/2.0)*(pow(rho[1], 2)-1)},           //8, p VERIFICADA
+                                                      {-(1.0/4.0)*(rho[0]-1)*(2*rho[1]+rho[0]), //1, n VERIFICADA
+                                                       (1.0/2.0)*(pow(rho[0], 2)-1),            //2, n VERIFICADA
+                                                       (1.0/4.0)*(rho[0]+1)*(2*rho[1]-rho[0]),  //3, n VERIFICADA
+                                                       -1.0*(rho[0]+1)*rho[1],                  //4, n VERIFICADA
+                                                       (1.0/4.0)*(rho[0]+1)*(2*rho[1]+rho[0]),  //5, n VERIFICADA
+                                                       (1.0/2.0)*(1-pow(rho[0], 2)),            //6, n VERIFICADA
+                                                       -(1.0/4.0)*(rho[0]-1)*(2*rho[1]-rho[0]), //7, n VERIFICADA
+                                                       (rho[0]-1)*rho[1]}};                     //8, n VERIFICADA
+
+    else return vector<vector<double> > {{-(1.0/4.0)*(rho[1]-1)*(2*rho[0]+rho[1]),              //1, p VERIFICADA
+                                          -(1.0/4.0)*(rho[0]-1)*(2*rho[1]+rho[0])},             //1, n VERIFICADA
+                                        {(rho[1]-1)*rho[0],                                     //2, p VERIFICADA
+                                         (1.0/2.0)*(pow(rho[0], 2)-1)},                         //2, n VERIFICADA
+                                        {-(1.0/4.0)*(rho[1]-1)*(2*rho[0]-rho[1]),               //3, p VERIFICADA
+                                         (1.0/4.0)*(rho[0]+1)*(2*rho[1]-rho[0])},               //3, n VERIFICADA
+                                        {(1.0/2.0)*(1-pow(rho[1], 2)),                          //4, p VERIFICADA
+                                         -1.0*(rho[0]+1)*rho[1]},                               //4, n VERIFICADA
+                                        {(1.0/4.0)*(rho[1]+1)*(2*rho[0]+rho[1]),                //5, p VERIFICADA
+                                         (1.0/4.0)*(rho[0]+1)*(2*rho[1]+rho[0])},               //5, n VERIFICADA
+                                        {-1.0*(rho[1]+1)*rho[0],                                //6, p VERIFICADA
+                                         (1.0/2.0)*(1-pow(rho[0], 2))},                         //6, n VERIFICADA
+                                        {(1.0/4.0)*(rho[1]+1)*(2*rho[0]-rho[1]),                //7, p VERIFICADA
+                                         -(1.0/4.0)*(rho[0]-1)*(2*rho[1]-rho[0])},              //7, n VERIFICADA
+                                        {(1.0/2.0)*(pow(rho[1], 2)-1),                          //8, p VERIFICADA
+                                         (rho[0]-1)*rho[1]}};                                   //8, n VERIFICADA
+}
+
+//3D---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 vector<double> elem_3d_4n::Ns(const vector<double> rho) const{
     return {{1-rho[0]-rho[1]-rho[2], rho[0], rho[1], rho[2]}};
@@ -46,6 +210,64 @@ vector<vector<double> > elem_3d_4n::DNs(const vector<double> rho, bool transposi
     if(transposicion) return vector<vector<double> > {{-1, 1, 0, 0}, {-1, 0, 1, 0}, {-1, 0, 0, 1}};
     else return vector<vector<double> > {{-1, -1, -1}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 }
+
+vector<double> elem_3d_10n::Ns(const vector<double> rho) const{
+    return {{(1.0-rho[0]-rho[1]-rho[2])*(1.0-2.0*rho[0]-2.0*rho[1]-2.0*rho[2]),//VERIFICADA
+             rho[0]*(2.0*rho[0]-1),                                            //VERIFICADA
+             rho[1]*(2.0*rho[1]-1),                                            //VERIFICADA
+             rho[2]*(2.0*rho[2]-1),                                            //VERIFICADA
+             4.0*(1.0-rho[0]-rho[1]-rho[2])*rho[0],                            //VERIFICADA
+             4.0*rho[0]*rho[1],                                                //VERIFICADA
+             4.0*(1.0-rho[0]-rho[1]-rho[2])*rho[1],                            //VERIFICADA
+             4.0*(1.0-rho[0]-rho[1]-rho[2])*rho[2],                            //VERIFICADA
+             4.0*rho[0]*rho[2],                                                //VERIFICADA
+             4.0*rho[1]*rho[2]}};                                              //VERIFICADA
+}
+
+vector<vector<double> > elem_3d_10n::DNs(const vector<double> rho, bool transposicion) const{
+    if(transposicion) return vector<vector<double> > {{-3.0+4.0*rho[0]+4.0*rho[1]+4.0*rho[2],
+                                                       4.0*rho[0]-1,
+                                                       0.0, 
+                                                       0.0, 
+                                                       4.0-8.0*rho[0]-4.0*rho[1]-4.0*rho[2],
+                                                       4.0*rho[1], 
+                                                       -4.0*rho[1], 
+                                                       -4.0*rho[2], 
+                                                       4.0*rho[2], 
+                                                       0.0},
+                                                      {-3.0+4.0*rho[0]+4.0*rho[1]+4.0*rho[2],
+                                                       0.0, 
+                                                       4.0*rho[1]-1, 
+                                                       0.0, 
+                                                       -4.0*rho[0], 
+                                                       4.0*rho[0], 
+                                                       4.0-4.0*rho[0]-8.0*rho[1]-4.0*rho[2],
+                                                       -4.0*rho[2],
+                                                       0.0,
+                                                       4.0*rho[2]},
+                                                      {-3.0+4.0*rho[0]+4.0*rho[1]+4.0*rho[2],
+                                                       0.0, 
+                                                       0.0, 
+                                                       4.0*rho[2]-1, 
+                                                       -4.0*rho[0], 
+                                                       0.0,
+                                                       -4.0*rho[1], 
+                                                       4.0-4.0*rho[0]-4.0*rho[1]-8.0*rho[2],
+                                                       4.0*rho[0],
+                                                       4.0*rho[1]}};
+    else return vector<vector<double> > {{-3.0+4.0*rho[0]+4.0*rho[1]+4.0*rho[2], -3.0+4.0*rho[0]+4.0*rho[1]+4.0*rho[2], -3.0+4.0*rho[0]+4.0*rho[1]+4.0*rho[2]},
+                                         {4.0*rho[0]-1, 0.0, 0.0}, 
+                                         {0.0, 4.0*rho[1]-1, 0.0}, 
+                                         {0.0, 0.0, 4.0*rho[2]-1}, 
+                                         {4.0-8.0*rho[0]-4.0*rho[1]-4.0*rho[2], -4.0*rho[0], -4.0*rho[0]}, 
+                                         {4.0*rho[1], 4.0*rho[0], 0.0}, 
+                                         {-4.0*rho[1], 4.0-4.0*rho[0]-8.0*rho[1]-4.0*rho[2], -4.0*rho[1]}, 
+                                         {-4.0*rho[2], -4.0*rho[2], 4.0-4.0*rho[0]-4.0*rho[1]-8.0*rho[2]}, 
+                                         {4.0*rho[2], 0.0, 4.0*rho[0]}, 
+                                         {0.0, 4.0*rho[2], 4.0*rho[1]}
+                                        };
+}
+
 
 /*
 LEGACY

@@ -125,8 +125,10 @@ CMakeFiles/fem_libs.dir/src/funciones_1d.cpp.o
  /Users/imauriciolopez/Google Drive/Mi unidad/codigos_en_c/FEM/include/utils.hpp
  /Users/imauriciolopez/Google Drive/Mi unidad/codigos_en_c/FEM/include/funciones_1d.hpp
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/atomic_word.h
+ /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/basic_file.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/c++allocator.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/c++config.h
+ /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/c++io.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/c++locale.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/cpu_defines.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/ctype_base.h
@@ -146,6 +148,7 @@ CMakeFiles/fem_libs.dir/src/funciones_1d.cpp.o
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/basic_string.tcc
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/char_traits.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/charconv.h
+ /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/codecvt.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/concept_check.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/cpp_type_traits.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/cxxabi_forced.h
@@ -155,6 +158,7 @@ CMakeFiles/fem_libs.dir/src/funciones_1d.cpp.o
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/exception.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/exception_defines.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/exception_ptr.h
+ /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/fstream.tcc
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/functexcept.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/functional_hash.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/hash_bytes.h
@@ -236,6 +240,7 @@ CMakeFiles/fem_libs.dir/src/funciones_1d.cpp.o
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/ext/numeric_traits.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/ext/string_conversions.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/ext/type_traits.h
+ /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/fstream
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/initializer_list
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/ios
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/iosfwd
@@ -720,8 +725,10 @@ CMakeFiles/fem_libs.dir/src/utils.cpp.o
  /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include/wctype.h
  /Users/imauriciolopez/Google Drive/Mi unidad/codigos_en_c/FEM/include/utils.hpp
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/atomic_word.h
+ /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/basic_file.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/c++allocator.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/c++config.h
+ /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/c++io.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/c++locale.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/cpu_defines.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/aarch64-apple-darwin24/bits/ctype_base.h
@@ -755,6 +762,7 @@ CMakeFiles/fem_libs.dir/src/utils.cpp.o
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/exception.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/exception_defines.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/exception_ptr.h
+ /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/fstream.tcc
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/functexcept.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/functional_hash.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/bits/hash_bytes.h
@@ -848,6 +856,7 @@ CMakeFiles/fem_libs.dir/src/utils.cpp.o
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/ext/numeric_traits.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/ext/string_conversions.h
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/ext/type_traits.h
+ /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/fstream
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/initializer_list
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/iomanip
  /opt/homebrew/Cellar/gcc/15.1.0/include/c++/15/ios
