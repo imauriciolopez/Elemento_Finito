@@ -1,5 +1,5 @@
 #include "../include/utils.hpp"
-#include "../include/funciones_1d.hpp"
+#include "../include/funciones_calor.hpp"
 #include "../include/gid_coupler.hpp"
 
 #include <tuple>

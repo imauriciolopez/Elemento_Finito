@@ -166,13 +166,27 @@ public:
     int n_nodos;
     int n_ptos_gauss_fuerza;
     int n_ptos_gauss_rigidez;
+    int n_grados_de_libertad;
     vector<struct nodo*> nodos;
     struct material material;
     double Q;
     vector<vector<double> > nodos_posiciones;
     vector<vector<double> > nodos_posiciones_naturales;
 
-    elemento(int dims, int nodos, int n_ptos_gauss_rigidez_, int n_ptos_gauss_fuerza_, string geo, string inter):n_dims(dims), n_nodos(nodos), geometria(geo), n_ptos_gauss_rigidez(n_ptos_gauss_rigidez_), n_ptos_gauss_fuerza(n_ptos_gauss_fuerza_), interpolacion(inter){}
+    elemento(int dims, 
+             int nodos, 
+             int n_grados_de_libertad,
+             int n_ptos_gauss_rigidez_, 
+             int n_ptos_gauss_fuerza_, 
+             string geo, 
+             string inter):
+             n_dims(dims), 
+             n_nodos(nodos), 
+             n_grados_de_libertad(n_grados_de_libertad), 
+             geometria(geo), 
+             n_ptos_gauss_rigidez(n_ptos_gauss_rigidez_), 
+             n_ptos_gauss_fuerza(n_ptos_gauss_fuerza_), 
+             interpolacion(inter){}
 
     virtual vector<double> Ns(const vector<double> rho) const=0;
     virtual vector<vector<double> > DNs(const vector<double> rho, bool transposicion) const=0;

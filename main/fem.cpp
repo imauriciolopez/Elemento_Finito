@@ -1,4 +1,4 @@
-#include "../include/funciones_1d.hpp"
+#include "../include/funciones_calor.hpp"
 #include "../include/utils.hpp"
 #include "../include/gid_coupler.hpp"
 
@@ -72,8 +72,8 @@ int main(int argc, char *argv[]){
         if(n_nodos<100)cout<<" finalizados "<<i<<endl;
 
         //ensamblamos
-        for(int j=0;j<elementos[0]->n_nodos;j++){
-            for(int k=0;k<elementos[0]->n_nodos;k++){
+        for(int j=0;j<elementos[i]->n_nodos*elementos[i]->n_grados_de_libertad;j++){
+            for(int k=0;k<elementos[i]->n_nodos*elementos[i]->n_grados_de_libertad;k++){
                 mat_k_global[elementos[i]->nodos[j]->id][elementos[i]->nodos[k]->id]+=mat_k[j][k];
             }
             vect_f_global[elementos[i]->nodos[j]->id]+=vect_f[j];
@@ -162,38 +162,6 @@ int main(int argc, char *argv[]){
     subtitulo="ComponentNames \"X-Flux\", \"Y-Flux\", \"Z-Flux\"";
     escribir_respuesta<double>(flujos_global, (string)(argv[2]), titulo, subtitulo);
     
-    /*
-    cout<<"CALCULANDO FLUJOS SUAVIZADOS"<<endl;
-    cout<<"CREANDO ENSAMBLE DE MATRIZ DE MASA Y VECTOR DE FLUJOS"<<endl;
-    vector<vector<double> > mat_m_global(n_nodos, vector<double>(n_nodos, 0.0));
-    vector<double> vect_flujos_global(n_nodos, 0.0);
-    for(int i=0;i<n_elems;i++){
-        if(n_nodos<100)cout<<"mat_m ";
-        
-        //obtenemos la matriz de rigidez
-        vector<vector<double> > mat_m=elementos[i]->matriz_masa_elemental();
-
-        if(n_nodos<100)cout<<" vect_flujo ";
-        //obtenemos el vector de fuerza
-        vector<double> vect_fl=elementos[i]->vector_flujo_elemental(phi);
-        if(n_nodos<100)cout<<" finalizados "<<i<<endl;
-
-        //ensamblamos
-        for(int j=0;j<elementos[0]->n_nodos;j++){
-            for(int k=0;k<elementos[0]->n_nodos;k++){
-                mat_m_global[elementos[i]->nodos[j]->id][elementos[i]->nodos[k]->id]+=mat_m[j][k];
-            }
-            vect_flujos_global[elementos[i]->nodos[j]->id]+=vect_fl[j];
-        }
-        if(n_nodos>1000){
-            if(i%int(floor(n_elems/10))==0) cout<<"AVANCE: "<<(n_elems/i)*100<<"%"<<endl;
-        }
-    }
-
-    //RESOLUCION
-    vector<double> flujos_=factorizacion_choleski_llt(mat_k_global, vect_f_global);
-    */
-
     if(!nodos.empty()) for(int i=0;i<nodos.size();i++) delete nodos[i];
     if(!elementos.empty()) for(int i=0;i<elementos.size();i++) delete elementos[i];
     return 0;

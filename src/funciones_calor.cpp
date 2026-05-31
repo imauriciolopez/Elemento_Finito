@@ -1,4 +1,4 @@
-#include "../include/funciones_1d.hpp"
+#include "../include/funciones_calor.hpp"
 
 #include <iostream>
 #include <vector>

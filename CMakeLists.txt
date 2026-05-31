@@ -9,7 +9,7 @@ find_package(OpenMP REQUIRED)
 include_directories(include)
 
 add_library(fem_libs
-    src/funciones_1d.cpp
+    src/funciones_calor.cpp
     src/gid_coupler.cpp
     src/utils.cpp
 )
