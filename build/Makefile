@@ -166,29 +166,29 @@ main/fem.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/main_exec.dir/build.make CMakeFiles/main_exec.dir/main/fem.cpp.s
 .PHONY : main/fem.cpp.s
 
-src/funciones_1d.o: src/funciones_1d.cpp.o
-.PHONY : src/funciones_1d.o
+src/funciones_calor.o: src/funciones_calor.cpp.o
+.PHONY : src/funciones_calor.o
 
 # target to build an object file
-src/funciones_1d.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/fem_libs.dir/build.make CMakeFiles/fem_libs.dir/src/funciones_1d.cpp.o
-.PHONY : src/funciones_1d.cpp.o
+src/funciones_calor.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fem_libs.dir/build.make CMakeFiles/fem_libs.dir/src/funciones_calor.cpp.o
+.PHONY : src/funciones_calor.cpp.o
 
-src/funciones_1d.i: src/funciones_1d.cpp.i
-.PHONY : src/funciones_1d.i
+src/funciones_calor.i: src/funciones_calor.cpp.i
+.PHONY : src/funciones_calor.i
 
 # target to preprocess a source file
-src/funciones_1d.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/fem_libs.dir/build.make CMakeFiles/fem_libs.dir/src/funciones_1d.cpp.i
-.PHONY : src/funciones_1d.cpp.i
+src/funciones_calor.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fem_libs.dir/build.make CMakeFiles/fem_libs.dir/src/funciones_calor.cpp.i
+.PHONY : src/funciones_calor.cpp.i
 
-src/funciones_1d.s: src/funciones_1d.cpp.s
-.PHONY : src/funciones_1d.s
+src/funciones_calor.s: src/funciones_calor.cpp.s
+.PHONY : src/funciones_calor.s
 
 # target to generate assembly for a file
-src/funciones_1d.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/fem_libs.dir/build.make CMakeFiles/fem_libs.dir/src/funciones_1d.cpp.s
-.PHONY : src/funciones_1d.cpp.s
+src/funciones_calor.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fem_libs.dir/build.make CMakeFiles/fem_libs.dir/src/funciones_calor.cpp.s
+.PHONY : src/funciones_calor.cpp.s
 
 src/gid_coupler.o: src/gid_coupler.cpp.o
 .PHONY : src/gid_coupler.o
@@ -251,9 +251,9 @@ help:
 	@echo "... main/fem.o"
 	@echo "... main/fem.i"
 	@echo "... main/fem.s"
-	@echo "... src/funciones_1d.o"
-	@echo "... src/funciones_1d.i"
-	@echo "... src/funciones_1d.s"
+	@echo "... src/funciones_calor.o"
+	@echo "... src/funciones_calor.i"
+	@echo "... src/funciones_calor.s"
 	@echo "... src/gid_coupler.o"
 	@echo "... src/gid_coupler.i"
 	@echo "... src/gid_coupler.s"
