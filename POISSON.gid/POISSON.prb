@@ -1,0 +1,14 @@
+problem data
+question: Problem_type#CB#(Calor,Sólidos)
+value:Calor
+question: Solver_type#CB#(Conjugate_gradient,Cholesky,Gauss_Jordan)
+value: Conjugate_gradient
+question: Max_steps
+value: 10000
+question: Tolerance
+value: 1e-5
+question: Gauss_points_quantity
+value: 1
+question: Inverse_method#CB#(Pseudo_inverse,Metric_tensor)
+value: Conjugate_gradient
+end problem data

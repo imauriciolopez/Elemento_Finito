@@ -21,7 +21,7 @@ template <typename T> vector<vector<T> > multiplicar(const vector<vector<T>> A, 
 
     //verificación básica
     if(m!=B.size()){
-        throw runtime_error("Error: las dimensiones no coinciden.");
+        throw runtime_error("Error: las dimensiones no coinciden. (mult mat mat)");
     }
 
     vector<vector<T>> C(n, vector<T>(p, 0.0));
@@ -65,7 +65,7 @@ template <typename T> vector<T> multiplicar(const vector<vector<T>> A, const vec
 
     //verificación básica
     if(m != v.size()){
-        throw runtime_error("Error: las dimensiones no coinciden.");
+        throw runtime_error("Error: las dimensiones no coinciden. (mult mat vect)");
     }
 
     vector<T> resultado(n, 0);
@@ -78,6 +78,8 @@ template <typename T> vector<T> multiplicar(const vector<vector<T>> A, const vec
 
     return resultado;
 }
+
+tuple<double, vector<vector<double> > > invertir_matriz_eigen(const vector<vector<double> >& input, double toler=1e-12, bool det=false);
 
 template <typename T> vector<vector<T> > transpuesta(const vector<vector<T>> A){
     int n=A.size(), m=A[0].size();
@@ -117,15 +119,15 @@ template <typename T> vector<vector<T> > eye(vector<T> data){
     return I;
 }
 
-tuple<double, vector<vector<double> > > invertir_matriz(vector<vector<double> > mat, double toler=1e-12, bool det=false);
+vector<vector<double> > D_solido(double E, double v, int n);
 
 struct nodo{
     int id;
     vector<double> posicion;
-    tuple<bool, double> cond_dirichlet;
+    tuple<bool, vector<double> > cond_dirichlet;
 
     nodo(int id_=0, vector<double> pos=vector<double>{}, bool estado=false, double temp=0.0): id(id_), posicion(pos){
-        cond_dirichlet=make_tuple(estado, temp);
+        cond_dirichlet=make_tuple(estado, vector<double>{temp});
     }
 
     ~nodo(){}
@@ -135,12 +137,17 @@ struct nodo{
         for(int j=0;j<posicion.size();j++){
             cout<<posicion[j]<<", ";
         }
-        cout<<"DIRICHLET: "<<get<0>(cond_dirichlet)<<", "<<get<1>(cond_dirichlet)<<endl;
+        cout<<"DIRICHLET: "<<get<0>(cond_dirichlet)<<", ";
+        for(int i=0;i<get<1>(cond_dirichlet).size();i++){
+            cout<<i<<"->"<<get<1>(cond_dirichlet)[i]<<", ";
+        }
+        cout<<endl;
     }
 };
 
 struct material{
     double cond_neuman;
+    vector<double> cond_neuman_;
     string nombre;
     double k;
 
@@ -161,6 +168,7 @@ struct material{
 class elemento{
 public:
     string geometria;
+    string problema;
     string interpolacion;
     int n_dims;
     int n_nodos;
@@ -191,6 +199,11 @@ public:
     virtual vector<double> Ns(const vector<double> rho) const=0;
     virtual vector<vector<double> > DNs(const vector<double> rho, bool transposicion) const=0;
 
+    virtual vector<vector<double> > crear_matriz_B(const vector<vector<double> >& dN_espacial) const=0;
+    virtual vector<double> calcular_fuerzas_nodales(const vector<double>& N, double factor_integracion) const=0;
+    virtual void invertir_nodos()=0;
+    void verificar_y_corregir_orientacion(const vector<double>& centro_natural);
+
     //cambiar rho para que reciba varios puntos
 
     //recibe un apuntador de double 
@@ -210,6 +223,7 @@ public:
 
 tuple<vector<vector<double> >, vector<double> > puntos_pesos_gauss(int n, string geo, string interpolacion);
 
-
+//función legacy
+//tuple<double, vector<vector<double> > > invertir_matriz(vector<vector<double> > mat, double toler=1e-12, bool det=false);
 
 #endif

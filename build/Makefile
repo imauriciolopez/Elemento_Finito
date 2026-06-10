@@ -190,6 +190,30 @@ src/funciones_calor.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/fem_libs.dir/build.make CMakeFiles/fem_libs.dir/src/funciones_calor.cpp.s
 .PHONY : src/funciones_calor.cpp.s
 
+src/funciones_solidos.o: src/funciones_solidos.cpp.o
+.PHONY : src/funciones_solidos.o
+
+# target to build an object file
+src/funciones_solidos.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fem_libs.dir/build.make CMakeFiles/fem_libs.dir/src/funciones_solidos.cpp.o
+.PHONY : src/funciones_solidos.cpp.o
+
+src/funciones_solidos.i: src/funciones_solidos.cpp.i
+.PHONY : src/funciones_solidos.i
+
+# target to preprocess a source file
+src/funciones_solidos.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fem_libs.dir/build.make CMakeFiles/fem_libs.dir/src/funciones_solidos.cpp.i
+.PHONY : src/funciones_solidos.cpp.i
+
+src/funciones_solidos.s: src/funciones_solidos.cpp.s
+.PHONY : src/funciones_solidos.s
+
+# target to generate assembly for a file
+src/funciones_solidos.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fem_libs.dir/build.make CMakeFiles/fem_libs.dir/src/funciones_solidos.cpp.s
+.PHONY : src/funciones_solidos.cpp.s
+
 src/gid_coupler.o: src/gid_coupler.cpp.o
 .PHONY : src/gid_coupler.o
 
@@ -254,6 +278,9 @@ help:
 	@echo "... src/funciones_calor.o"
 	@echo "... src/funciones_calor.i"
 	@echo "... src/funciones_calor.s"
+	@echo "... src/funciones_solidos.o"
+	@echo "... src/funciones_solidos.i"
+	@echo "... src/funciones_solidos.s"
 	@echo "... src/gid_coupler.o"
 	@echo "... src/gid_coupler.i"
 	@echo "... src/gid_coupler.s"

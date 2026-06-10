@@ -8,7 +8,10 @@ find_package(OpenMP REQUIRED)
 
 include_directories(include)
 
+include_directories(eigen-5.0.0)
+
 add_library(fem_libs
+    src/funciones_solidos.cpp
     src/funciones_calor.cpp
     src/gid_coupler.cpp
     src/utils.cpp

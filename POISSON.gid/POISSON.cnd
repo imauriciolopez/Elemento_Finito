@@ -1,0 +1,66 @@
+number: 1 condition: Temperature_node
+condtype: over points
+condmeshtype: over nodes
+question: Temperature
+value: 0.0
+end condition
+number: 2 condition: Stress_X
+condtype: over points
+condmeshtype: over nodes
+question: Stressx
+value: 0.0
+end condition
+number: 3 condition: Stress_Y
+condtype: over points
+condmeshtype: over nodes
+question: Stressy
+value: 0.0
+end condition
+number: 4 condition: Stress_Z
+condtype: over points
+condmeshtype: over nodes
+question: Stressz
+value: 0.0
+end condition
+number: 5 condition: Load_X
+condtype: over points
+condmeshtype: over nodes
+question: Loadx
+value: 0.0
+end condition
+number: 6 condition: Load_Y
+condtype: over points
+condmeshtype: over nodes
+question: Loady
+value: 0.0
+end condition
+number: 7 condition: Load_Z
+condtype: over points
+condmeshtype: over nodes
+question: Loadz
+value: 0.0
+end condition
+number: 8 condition: Source_line
+condtype: over lines
+condmeshtype: over elems
+question: Heat
+value: 0.0
+end condition
+number: 9 condition: Flux_line
+condtype: over lines
+condmeshtype: over elems
+question: Flux
+value: 0.0
+end condition
+number: 10 condition: Source_surface
+condtype: over surfaces
+condmeshtype: over elems
+question: Heat
+value: 0.0
+end condition
+number: 11 condition: Source_volume
+condtype: over volumes
+condmeshtype: over elems
+question: Heat
+value: 0.0
+end condition

@@ -1,0 +1,42 @@
+number: 1 material: Aluminium
+question: Thermal_conductivity
+value: 237
+question: Mass_density
+value: 2700
+question: Specific_heat_capacity
+value: 900
+question: M
+value: 100
+question: E
+value: 100
+question: V
+value: 100
+end material
+number: 2 material: Iron
+question: Thermal_conductivity
+value: 80.2
+question: Mass_density
+value: 7874
+question: Specific_heat_capacity
+value: 440
+question: M
+value: 100
+question: E
+value: 100
+question: V
+value: 100
+end material
+number: 3 material: Inconel
+question: Thermal_conductivity
+value: 11.4
+question: Mass_density
+value: 8190
+question: Specific_heat_capacity
+value: 435
+question: M
+value: 100
+question: E
+value: 100
+question: V
+value: 100
+end material

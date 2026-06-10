@@ -1,3 +1,8 @@
+/nlohmann/
+/eigen-5.0.0/
+archivo_temps.txt
+archivo.txt
+
 # Prerequisites
 *.d
 
