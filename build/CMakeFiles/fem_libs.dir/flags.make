@@ -4,7 +4,7 @@
 # compile CXX with /opt/homebrew/bin/g++-15
 CXX_DEFINES = 
 
-CXX_INCLUDES = -I"/Users/imauriciolopez/Google Drive/Mi unidad/codigos_en_c/FEM/include"
+CXX_INCLUDES = -I"/Users/imauriciolopez/Google Drive/Mi unidad/codigos_en_c/FEM/include" -I"/Users/imauriciolopez/Google Drive/Mi unidad/codigos_en_c/FEM/eigen-5.0.0"
 
 CXX_FLAGSarm64 = -std=gnu++20 -arch arm64
 

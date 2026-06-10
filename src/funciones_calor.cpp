@@ -25,6 +25,15 @@ vector<vector<double> > elem_1d_2n::DNs(const vector<double> rho, bool transposi
                                          {0.5}};
 }
 
+vector<vector<double> > elem_1d_2n::crear_matriz_B(const vector<vector<double> >& dN_espacial) const{
+    return dN_espacial;
+}
+
+vector<double> elem_1d_2n::calcular_fuerzas_nodales(const vector<double>& N, double factor_integracion) const {
+    return multiplicar<double>(N, material.cond_neuman*factor_integracion);
+}
+
+void elem_1d_2n::invertir_nodos(){}
 //------------
 
 vector<double> elem_1d_3n::Ns(const vector<double> rho) const{
@@ -42,6 +51,15 @@ vector<vector<double> > elem_1d_3n::DNs(const vector<double> rho, bool transposi
                                          {(2*rho[0]+1.0)/2.0}};
 }
 
+vector<vector<double> > elem_1d_3n::crear_matriz_B(const vector<vector<double> >& dN_espacial) const{
+    return dN_espacial;
+}
+
+vector<double> elem_1d_3n::calcular_fuerzas_nodales(const vector<double>& N, double factor_integracion) const {
+    return multiplicar<double>(N, material.cond_neuman*factor_integracion);
+}
+
+void elem_1d_3n::invertir_nodos(){}
 //------------
 
 vector<double> elem_1d_4n::Ns(const vector<double> rho) const{
@@ -62,6 +80,15 @@ vector<vector<double> > elem_1d_4n::DNs(const vector<double> rho, bool transposi
                                           {1.6875*pow(rho[0], 2)+1.6875*rho[0]-0.0625}};
 }
 
+vector<vector<double> > elem_1d_4n::crear_matriz_B(const vector<vector<double> >& dN_espacial) const{
+    return dN_espacial;
+}
+
+vector<double> elem_1d_4n::calcular_fuerzas_nodales(const vector<double>& N, double factor_integracion) const {
+    return multiplicar<double>(N, material.cond_neuman*factor_integracion);
+}
+
+void elem_1d_4n::invertir_nodos(){}
 //2D---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 vector<double> elem_2d_3n::Ns(const vector<double> rho) const{
@@ -85,6 +112,15 @@ vector<vector<double> > elem_2d_3n::DNs(const vector<double> rho, bool transposi
                                            1}};
 }
 
+vector<vector<double> > elem_2d_3n::crear_matriz_B(const vector<vector<double> >& dN_espacial) const{
+    return dN_espacial;
+}
+
+vector<double> elem_2d_3n::calcular_fuerzas_nodales(const vector<double>& N, double factor_integracion) const {
+    return multiplicar<double>(N, material.cond_neuman*factor_integracion);
+}
+
+void elem_2d_3n::invertir_nodos(){}
 //------------
 
 vector<double> elem_2d_4n::Ns(const vector<double> rho) const{
@@ -113,6 +149,15 @@ vector<vector<double> > elem_2d_4n::DNs(const vector<double> rho, bool transposi
                                           ( 1.0/2.0)*((1-rho[0])/2.0)}};
 }
 
+vector<vector<double> > elem_2d_4n::crear_matriz_B(const vector<vector<double> >& dN_espacial) const{
+    return dN_espacial;
+}
+
+vector<double> elem_2d_4n::calcular_fuerzas_nodales(const vector<double>& N, double factor_integracion) const {
+    return multiplicar<double>(N, material.cond_neuman*factor_integracion);
+}
+
+void elem_2d_4n::invertir_nodos(){}
 //------------
 
 vector<double> elem_2d_6n::Ns(const vector<double> rho) const{
@@ -151,6 +196,15 @@ vector<vector<double> > elem_2d_6n::DNs(const vector<double> rho, bool transposi
                                           4.0-4.0*rho[0]-8.0*rho[1]}};              //VERIFICADA
 }
 
+vector<vector<double> > elem_2d_6n::crear_matriz_B(const vector<vector<double> >& dN_espacial) const{
+    return dN_espacial;
+}
+
+vector<double> elem_2d_6n::calcular_fuerzas_nodales(const vector<double>& N, double factor_integracion) const {
+    return multiplicar<double>(N, material.cond_neuman*factor_integracion);
+}
+
+void elem_2d_6n::invertir_nodos(){}
 //------------
 
 vector<double> elem_2d_8n::Ns(const vector<double> rho) const{
@@ -200,6 +254,15 @@ vector<vector<double> > elem_2d_8n::DNs(const vector<double> rho, bool transposi
                                          (rho[0]-1)*rho[1]}};                                   //8, n VERIFICADA
 }
 
+vector<vector<double> > elem_2d_8n::crear_matriz_B(const vector<vector<double> >& dN_espacial) const{
+    return dN_espacial;
+}
+
+vector<double> elem_2d_8n::calcular_fuerzas_nodales(const vector<double>& N, double factor_integracion) const {
+    return multiplicar<double>(N, material.cond_neuman*factor_integracion);
+}
+
+void elem_2d_8n::invertir_nodos(){}
 //3D---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 vector<double> elem_3d_4n::Ns(const vector<double> rho) const{
@@ -210,6 +273,17 @@ vector<vector<double> > elem_3d_4n::DNs(const vector<double> rho, bool transposi
     if(transposicion) return vector<vector<double> > {{-1, 1, 0, 0}, {-1, 0, 1, 0}, {-1, 0, 0, 1}};
     else return vector<vector<double> > {{-1, -1, -1}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 }
+
+vector<vector<double> > elem_3d_4n::crear_matriz_B(const vector<vector<double> >& dN_espacial) const{
+    return dN_espacial;
+}
+
+vector<double> elem_3d_4n::calcular_fuerzas_nodales(const vector<double>& N, double factor_integracion) const {
+    return multiplicar<double>(N, material.cond_neuman*factor_integracion);
+}
+
+void elem_3d_4n::invertir_nodos(){}
+//------------
 
 vector<double> elem_3d_10n::Ns(const vector<double> rho) const{
     return {{(1.0-rho[0]-rho[1]-rho[2])*(1.0-2.0*rho[0]-2.0*rho[1]-2.0*rho[2]),//VERIFICADA
@@ -268,7 +342,15 @@ vector<vector<double> > elem_3d_10n::DNs(const vector<double> rho, bool transpos
                                         };
 }
 
+vector<vector<double> > elem_3d_10n::crear_matriz_B(const vector<vector<double> >& dN_espacial) const{
+    return dN_espacial;
+}
 
+vector<double> elem_3d_10n::calcular_fuerzas_nodales(const vector<double>& N, double factor_integracion) const {
+    return multiplicar<double>(N, material.cond_neuman*factor_integracion);
+}
+
+void elem_3d_10n::invertir_nodos(){}
 /*
 LEGACY
 vector<vector<double> > mat_calor(int n, double l, double k){
